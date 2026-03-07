@@ -4,6 +4,10 @@ import torch
 import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
+from modbert_chunker.log import get_logger
+
+logger = get_logger("model")
+
 _TOKENIZER_NAME = "answerdotai/ModernBERT-base"
 
 
@@ -57,8 +61,8 @@ class ChunkingModel(nn.Module):
     def forward(self, input_ids: torch.Tensor, threshold: float = 0.5) -> dict:
         outputs = self.transformer(input_ids=input_ids, return_dict=True)
         sequence_output = outputs.last_hidden_state  # [batch, seq_len, hidden]
-        logits = self.classifier(sequence_output)    # [batch, seq_len, num_labels]
-        probs = torch.softmax(logits, dim=-1)        # [batch, seq_len, 2]
+        logits = self.classifier(sequence_output)  # [batch, seq_len, num_labels]
+        probs = torch.softmax(logits, dim=-1)  # [batch, seq_len, 2]
         predictions = (probs[..., 1] >= threshold).int()  # [batch, seq_len]
         return {"logits": logits, "predictions": predictions}
 
@@ -101,10 +105,32 @@ class ModelLoader:
         self.model = self._load_model(checkpoint_path)
 
     def _load_model(self, checkpoint_path: str) -> ChunkingModel:
-        model = ChunkingModel(use_flash_attention=False)
-        model.to(self.device)
+        # NPU models must be loaded on CPU first; the NPU lib compiles from there.
+        load_device = "cpu" if self.device == "npu" else self.device
+        logger.info("Loading model from %s on device %s", checkpoint_path, load_device)
 
-        state_dict = torch.load(checkpoint_path, map_location=self.device)
+        model = ChunkingModel(use_flash_attention=False)
+        model.to(load_device)
+
+        state_dict = torch.load(checkpoint_path, map_location=load_device)
         model.load_state_dict(state_dict, strict=False)
         model.eval()
+
+        if self.device == "npu":
+            logger.info("Compiling model for Intel NPU acceleration...")
+            try:
+                import intel_npu_acceleration_library
+                from intel_npu_acceleration_library.compiler import CompilerConfig
+
+            except ImportError:
+                logger.error("intel-npu-acceleration-library not found!")
+                raise ImportError(
+                    "intel-npu-acceleration-library is required for NPU inference. "
+                    "Install it with: uv add intel-npu-acceleration-library"
+                )
+            model = intel_npu_acceleration_library.compile(
+                model, CompilerConfig(dtype=torch.float16, training=False)
+            )
+            logger.info("Model successfully compiled for NPU")
+
         return model

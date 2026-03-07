@@ -1,11 +1,13 @@
 [project]
 name = "modbert-chunker"
 version = "0.1.0"
-description = "Semantic text chunking library powered by ModernBERT"
+description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
+    "intel-npu-acceleration-library>=1.4.0",
     "pymupdf>=1.27.1",
+    "setuptools<80",
     "torch>=2.0",
     "transformers>=4.40",
 ]
