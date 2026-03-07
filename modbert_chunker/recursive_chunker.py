@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from modbert_chunker.chunker import Chunk, Chunker
+from modbert_chunker.file_parser import FileParser, FileType
 from modbert_chunker.log import get_logger
 from modbert_chunker.model import ChunkingModel
 from modbert_chunker.preprocessing import DefaultPreprocessor, Preprocessor
@@ -68,6 +69,12 @@ class RecursiveChunker(Chunker):
         chunks = [Chunk(index=i, content=f) for i, f in enumerate(fragments)]
         logger.info("Chunking complete | chunks=%d", len(chunks))
         return chunks
+
+    def chunk_file(self, data: bytes, file_type: FileType) -> List[Chunk]:
+        """Parse *data* bytes according to *file_type* and chunk the resulting text."""
+        logger.info("Parsing file | file_type=%s bytes=%d", file_type.value, len(data))
+        text = FileParser().parse(data, file_type)
+        return self.chunk(text)
 
     def _split(self, text: str, threshold: float, depth: int) -> List[str]:
         """Recursively split *text* and return a flat list of string fragments."""
@@ -139,14 +146,15 @@ class RecursiveChunker(Chunker):
     def _merge_small(self, fragments: List[str]) -> List[str]:
         """
         Greedily merge consecutive fragments that are below *min_chunk_size*
-        with the following fragment (or the previous one if at the end).
+        with the following fragment, as long as the result stays within *max_chunk_size*.
         """
         if not fragments:
             return fragments
 
         merged: List[str] = [fragments[0]]
         for fragment in fragments[1:]:
-            if len(merged[-1]) < self.min_chunk_size:
+            would_be_size = len(merged[-1]) + 1 + len(fragment)
+            if len(merged[-1]) < self.min_chunk_size and would_be_size <= self.max_chunk_size:
                 logger.debug(
                     "Merging fragment (%d chars) into previous (%d chars) — below min_chunk_size",
                     len(fragment), len(merged[-1]),
