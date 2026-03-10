@@ -1,52 +1,45 @@
-import time
 import logging
+import sys
+import time
 
-from modbert_chunker.file_parser import FileType
-from modbert_chunker.log import setup_logging
-from modbert_chunker.model import ModelLoader
-from modbert_chunker.recursive_chunker import RecursiveChunker
+from modbert_chunker import Chunker, set_log_level
 
-# Initialize logging
-setup_logging(level=logging.INFO)
-
-_MODEL_PATH = "models/best_model.pt"
-_TEXT_PATH = "data/example.txt"
-
-
-def load_text(path: str) -> str:
-    with open(path, encoding="utf-8") as f:
-        return f.read()
-
-print("\n--- Model Loading ---")
-start_time = time.time()
-model_loader = ModelLoader(_MODEL_PATH, device="npu")
-print(f"Model loaded and compiled in: {time.time() - start_time:.2f} seconds")
-
-chunker = RecursiveChunker(
-    model=model_loader.model, threshold_start=0.5, max_depth=4, max_chunk_size=1000
+# Configure logging for the application
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)],
 )
 
-# --- chunk via chunk_file (bytes) ---
-with open(_TEXT_PATH, "rb") as f:
-    data = f.read()
+# Control library logging
+set_log_level(logging.INFO)
 
-print(f"\n--- Inference Performance (3 warmup runs) ---")
-# Warmup
-for _ in range(3):
-    _ = chunker.chunk_file(data, FileType.TXT)
+_MODEL_PATH = "jboksa/modbert-chunker-base"
+_TEXT_PATH = "data/example.txt"
 
-# Benchmarking
-repeats = 10
+print("\n=== ModernBERT Chunker Demo ===\n")
+
+# 1. Initialize Chunker (simple 2-line usage)
 start_time = time.time()
-for _ in range(repeats):
-    chunks = chunker.chunk_file(data, FileType.TXT)
-end_time = time.time()
+chunker = Chunker.from_pretrained(
+    device="cpu",  # Can be "npu", "cuda", or "cpu"
+    threshold_start=0.5,  # Sensitivity
+    max_chunk_size=1000,  # Target max size
+)
+print(f"Model loaded and compiled in: {time.time() - start_time:.2f} seconds")
 
-avg_time = (end_time - start_time) / repeats
-print(f"Average inference time: {avg_time*1000:.2f} ms")
-print(f"Loaded {len(data)} bytes from '{_TEXT_PATH}'")
+# 2. Perform Chunking
+with open(_TEXT_PATH, "r", encoding="utf-8") as f:
+    text = f.read()
+
+start_time = time.time()
+chunks = chunker.chunk(text)
+duration = time.time() - start_time
+
+print(f"Total processing time: {duration * 1000:.2f} ms")
 print(f"Found {len(chunks)} chunks:")
 print("=" * 60)
+
 for chunk in chunks:
     print(f"\n[Chunk {chunk.index}] ({len(chunk.content)} chars)")
     print("-" * 60)

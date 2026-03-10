@@ -5,7 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "intel-npu-acceleration-library>=1.4.0",
     "pymupdf>=1.27.1",
     "setuptools<80",
     "torch>=2.0",

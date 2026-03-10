@@ -1,26 +1,40 @@
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import List
+from pathlib import Path
+from typing import List, Optional, Union
+
+from modbert_chunker.base import Chunk, Chunker
+from modbert_chunker.engine import RecursiveEngine
+from modbert_chunker.model import DEFAULT_MODEL, ModelLoader
 
 
-@dataclass
-class Chunk:
-    index: int
-    content: str
+class ModernBertChunker:
+    """
+    Main entry point for the library. Provides a simple interface to load models
+    and chunk text.
+    """
 
+    def __init__(self, engine: Chunker):
+        self.engine = engine
 
-class Chunker(ABC):
-    """Abstract base class for text chunkers."""
-
-    @abstractmethod
-    def chunk(self, text: str) -> List[Chunk]:
+    @classmethod
+    def from_pretrained(
+        cls,
+        model_path: Optional[Union[str, Path]] = None,
+        device: Optional[str] = None,
+        **kwargs,
+    ) -> "ModernBertChunker":
         """
-        Split *text* into semantic chunks.
+        Factory method to create a chunker from a model checkpoint.
 
         Args:
-            text: Input text to chunk.
-
-        Returns:
-            Ordered list of :class:`Chunk` objects.
+            model_path: Path to the .pt model file or HF repo ID. Defaults to jboksa/modbert-chunker-base.
+            device: 'cuda' or 'cpu'. Auto-detected if None.
+            **kwargs: Arguments for RecursiveEngine (threshold_start, max_chunk_size, etc.)
         """
-        ...
+        model_path = str(model_path) if model_path else DEFAULT_MODEL
+        loader = ModelLoader(model_path, device=device)
+        engine = RecursiveEngine(model=loader.model, **kwargs)
+        return cls(engine)
+
+    def chunk(self, text: str) -> List[Chunk]:
+        """Chunk a plain text string."""
+        return self.engine.chunk(text)
