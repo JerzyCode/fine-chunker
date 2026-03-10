@@ -19,11 +19,11 @@ class RecursiveEngine(Chunker):
         self,
         model: ChunkingModel,
         preprocessor: Optional[Preprocessor] = None,
-        threshold_start: float = 0.9,
+        threshold_start: float = 0.5,
         threshold_step: float = 0.1,
         max_depth: int = 3,
         min_chunk_size: int = 350,
-        max_chunk_size: int = 1200,
+        max_chunk_size: int = 1000,
     ):
         self.model = model
         self.preprocessor = preprocessor or DefaultPreprocessor()
