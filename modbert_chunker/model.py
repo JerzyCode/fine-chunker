@@ -33,7 +33,7 @@ class ChunkingModel(nn.Module):
         self.model_name = model_name
         self.num_labels = 2
         self.dtype = dtype
-        self.max_length = max_length
+        self.max_length = 8192
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
 
@@ -79,6 +79,8 @@ class ChunkingModel(nn.Module):
             truncation=True,
             max_length=self.max_length,
         ).to(device)
+
+        logger.info("Tokenized input length: %d tokens", inputs["input_ids"].shape[1])
 
         with torch.no_grad():
             output = self(input_ids=inputs["input_ids"], threshold=threshold)
