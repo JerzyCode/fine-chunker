@@ -37,10 +37,23 @@ chunks = chunker.chunk(text)
 duration = time.time() - start_time
 
 print(f"Total processing time: {duration * 1000:.2f} ms")
-print(f"Found {len(chunks)} chunks:")
-print("=" * 60)
+with open("out.txt", "w", encoding="utf-8") as out_f:
+    out_f.write(f"=== ModernBERT Chunker Demo Out ===\n")
+    out_f.write(f"Found {len(chunks)} chunks:\n")
+    out_f.write("=" * 60 + "\n")
+    
+    for chunk in chunks:
+        header = f"\n[Chunk {chunk.index}] ({len(chunk.content)} chars)\n"
+        separator = "-" * 60 + "\n"
+        
+        # Print to console
+        print(header, end="")
+        print(separator, end="")
+        print(chunk.content)
+        
+        # Write to file
+        out_f.write(header)
+        out_f.write(separator)
+        out_f.write(chunk.content + "\n")
 
-for chunk in chunks:
-    print(f"\n[Chunk {chunk.index}] ({len(chunk.content)} chars)")
-    print("-" * 60)
-    print(chunk.content)
+print(f"\nResults also saved to: out.txt")

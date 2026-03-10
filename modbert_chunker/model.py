@@ -78,7 +78,7 @@ class ChunkingModel(nn.Module):
             max_length=self.max_length,
         ).to(device)
 
-        logger.info("Tokenized input length: %d tokens", inputs["input_ids"].shape[1])
+        logger.debug("Tokenized input length: %d tokens", inputs["input_ids"].shape[1])
 
         with torch.no_grad():
             output = self(input_ids=inputs["input_ids"], threshold=threshold)
@@ -87,6 +87,19 @@ class ChunkingModel(nn.Module):
             "input_ids": inputs["input_ids"][0],
             "predictions": output["predictions"][0],
         }
+
+    def predict_on_tokens(
+        self, input_ids: torch.Tensor, threshold: float = 0.5
+    ) -> torch.Tensor:
+        """Run inference on a pre-tokenized tensor of IDs."""
+        device = next(self.parameters()).device
+        # Ensure ids are 2D [1, seq_len] for the model
+        ids_2d = input_ids.unsqueeze(0).to(device)
+
+        with torch.no_grad():
+            output = self(input_ids=ids_2d, threshold=threshold)
+
+        return output["predictions"][0]
 
     def decode_tokens(self, token_ids: List[int]) -> str:
         """Decode a list of token IDs back to text, skipping special tokens."""
