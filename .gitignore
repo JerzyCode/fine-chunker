@@ -209,3 +209,5 @@ __marimo__/
 models
 data
 cache
+notebooks
+hf_upload
