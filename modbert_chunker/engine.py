@@ -1,7 +1,5 @@
 from typing import List, Optional
 
-import torch
-
 from modbert_chunker.base import Chunk, Chunker, Preprocessor
 from modbert_chunker.model import ChunkingModel
 from modbert_chunker.preprocessing import DefaultPreprocessor
@@ -45,10 +43,8 @@ class RecursiveEngine(Chunker):
         if not clean:
             return []
 
-        # 1. Split giant text into windows that fit into the model's context
         windows = self._get_text_windows(clean)
 
-        # 2. Process each window using the recursive split/merge logic
         all_fragments: List[str] = []
         for i, window in enumerate(windows):
             if len(windows) > 1:

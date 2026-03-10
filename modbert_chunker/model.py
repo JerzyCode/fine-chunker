@@ -93,7 +93,7 @@ class ChunkingModel(nn.Module):
     ) -> torch.Tensor:
         """Run inference on a pre-tokenized tensor of IDs."""
         device = next(self.parameters()).device
-        # Ensure ids are 2D [1, seq_len] for the model
+
         ids_2d = input_ids.unsqueeze(0).to(device)
 
         with torch.no_grad():
