@@ -1,5 +1,4 @@
 import logging
-import sys
 
 
 def set_log_level(level: int):
