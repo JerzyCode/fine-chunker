@@ -59,12 +59,15 @@ class ModelLoader:
     def _load_onnx(self) -> BaseChunkingModel:
         from modbert_chunker.model.onnx_model import ONNXChunkingModel
 
+        onnx_filename = "onnx/model.onnx"
+        tokenizer_filename = "onnx/tokenizer.json"
+
         model_path = self._ensure_local_file(
-            self.checkpoint_path, filenames=["model.onnx"]
+            self.checkpoint_path, filenames=[onnx_filename, "model.onnx"]
         )
 
         tokenizer_path = self._ensure_local_file(
-            self.checkpoint_path, filenames=["tokenizer.json"]
+            self.checkpoint_path, filenames=[tokenizer_filename, "tokenizer.json"]
         )
 
         return ONNXChunkingModel(

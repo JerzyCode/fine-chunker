@@ -25,9 +25,17 @@ class ONNXChunkingModel(BaseChunkingModel):
     @override
     def predict(self, input_ids: List[int], threshold: float) -> Dict[str, Any]:
         input_array = np.array([input_ids], dtype=np.int64)
-        inputs = {self.session.get_inputs()[0].name: input_array}
 
-        logits = self.session.run(None, inputs)[0]  # [1, seq_len, 2]
+        actual_input_names = [i.name for i in self.session.get_inputs()]
+
+        input_array = np.array([input_ids], dtype=np.int64)
+        inputs = {actual_input_names[0]: input_array}
+
+        if "attention_mask" in actual_input_names:
+            inputs["attention_mask"] = np.ones(input_array.shape, dtype=np.int64)
+
+        outputs = self.session.run(None, inputs)
+        logits = outputs[0]
 
         max_l = np.max(logits, axis=-1, keepdims=True)
         exp_l = np.exp(logits - max_l)

@@ -32,7 +32,7 @@ class Chunker:
     def from_pretrained(
         cls,
         type: ChunkerType = ChunkerType.RECURSIVE,
-        model_path: Optional[Union[str, Path]] = None,
+        model_path: str = "jboksa/modbert-chunker-base",
         device: Optional[str] = None,
         use_onnx: bool = False,
         **kwargs,
@@ -45,7 +45,7 @@ class Chunker:
             device: 'cuda' or 'cpu'. Auto-detected if None.
             **kwargs: Arguments for RecursiveEngine (threshold_start, max_chunk_size, etc.)
         """
-        loader = ModelLoader(device=device, use_onnx=use_onnx)
+        loader = ModelLoader(model_path, device=device, use_onnx=use_onnx)
         engine = _create_engine(type, loader.model, **kwargs)
         return cls(engine)
 

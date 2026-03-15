@@ -2,8 +2,8 @@ from typing import List, Optional
 
 from modbert_chunker.engine.base import BaseEngine
 from modbert_chunker.model.base import BaseChunkingModel
-from modbert_chunker.preprocessing import DefaultPreprocessor
-from modbert_chunker.types import Chunk, Preprocessor
+from modbert_chunker.preprocessing import DefaultPreprocessor, Preprocessor
+from modbert_chunker.types import Chunk
 from modbert_chunker.utils import get_logger
 
 logger = get_logger("engine.recursive")

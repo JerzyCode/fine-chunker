@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from modert_chunker.types import Chunk
+from modbert_chunker.types import Chunk
 
 
 class BaseEngine(ABC):

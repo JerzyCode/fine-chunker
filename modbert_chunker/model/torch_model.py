@@ -79,3 +79,13 @@ class TorchChunkingModel(BaseChunkingModel, nn.Module):
     @override
     def max_length(self) -> int:
         return self.max_tokens_length
+
+    @override
+    def forward(self, input_ids: torch.Tensor, threshold: float) -> Dict[str, Any]:
+        transformer_output = self.transformer(input_ids)
+        hidden_states = transformer_output.last_hidden_state
+
+        logits = self.classifier(hidden_states)
+        predictions = (logits[:, :, 1] > threshold).long()
+
+        return {"logits": logits, "predictions": predictions}
