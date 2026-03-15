@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import List, Optional, Union
 
 from modbert_chunker.base import Chunk, Chunker
-from modbert_chunker.engine import PeakDetectionEngine, RecursiveEngine
 from modbert_chunker.model import DEFAULT_MODEL, ChunkingModel, ModelLoader
 
 
@@ -14,8 +13,12 @@ class ChunkerType(Enum):
 
 def _create_engine(type: ChunkerType, model: ChunkingModel, **kwargs) -> Chunker:
     if type == ChunkerType.RECURSIVE:
+        from modbert_chunker.engine.recursive import RecursiveEngine
+
         return RecursiveEngine(model=model, **kwargs)
     elif type == ChunkerType.PEAK:
+        from modbert_chunker.engine.peek import PeakDetectionEngine
+
         return PeakDetectionEngine(model=model, **kwargs)
     else:
         raise ValueError(f"Unsupported chunker type: {type}")
