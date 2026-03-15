@@ -2,35 +2,30 @@ from enum import Enum
 from pathlib import Path
 from typing import List, Optional, Union
 
-from modbert_chunker.base import Chunk, Chunker
-from modbert_chunker.model import DEFAULT_MODEL, ChunkingModel, ModelLoader
+from modbert_chunker.engine.base import BaseEngine
+from modbert_chunker.model.base import BaseChunkingModel
+from modbert_chunker.model.loader import ModelLoader
+from modbert_chunker.types import Chunk
 
 
 class ChunkerType(Enum):
     RECURSIVE = "recursive"
-    PEAK = "peak"
 
 
-def _create_engine(type: ChunkerType, model: ChunkingModel, **kwargs) -> Chunker:
+def _create_engine(type: ChunkerType, model: BaseChunkingModel, **kwargs) -> BaseEngine:
     if type == ChunkerType.RECURSIVE:
         from modbert_chunker.engine.recursive import RecursiveEngine
 
         return RecursiveEngine(model=model, **kwargs)
-    elif type == ChunkerType.PEAK:
-        from modbert_chunker.engine.peek import PeakDetectionEngine
-
-        return PeakDetectionEngine(model=model, **kwargs)
-    else:
-        raise ValueError(f"Unsupported chunker type: {type}")
 
 
-class ModernBertChunker:
+class Chunker:
     """
     Main entry point for the library. Provides a simple interface to load models
     and chunk text.
     """
 
-    def __init__(self, engine: Chunker):
+    def __init__(self, engine: BaseEngine):
         self.engine = engine
 
     @classmethod
@@ -39,8 +34,9 @@ class ModernBertChunker:
         type: ChunkerType = ChunkerType.RECURSIVE,
         model_path: Optional[Union[str, Path]] = None,
         device: Optional[str] = None,
+        use_onnx: bool = False,
         **kwargs,
-    ) -> "ModernBertChunker":
+    ) -> "Chunker":
         """
         Factory method to create a chunker from a model checkpoint.
 
@@ -49,8 +45,7 @@ class ModernBertChunker:
             device: 'cuda' or 'cpu'. Auto-detected if None.
             **kwargs: Arguments for RecursiveEngine (threshold_start, max_chunk_size, etc.)
         """
-        model_path = str(model_path) if model_path else DEFAULT_MODEL
-        loader = ModelLoader(model_path, device=device)
+        loader = ModelLoader(device=device, use_onnx=use_onnx)
         engine = _create_engine(type, loader.model, **kwargs)
         return cls(engine)
 

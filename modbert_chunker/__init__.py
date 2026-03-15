@@ -1,5 +1,5 @@
-from modbert_chunker.base import Chunk
-from modbert_chunker.chunker import ModernBertChunker as Chunker
+from modbert_chunker.chunker import Chunker
+from modbert_chunker.types import Chunk
 from modbert_chunker.utils import set_log_level
 
 __all__ = [

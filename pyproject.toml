@@ -1,7 +1,7 @@
 [project]
 name = "modbert-chunker"
 version = "0.1.0"
-description = "Semantic text chunking using Finetunned ModernBERT with recursive splitting and long text support."
+description = "Semantic text chunking using Finetuned ModernBERT with recursive splitting and long text support."
 authors = [
     { name = "Jerzy Boksa" },
 ]
@@ -9,8 +9,23 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "huggingface-hub>=0.20.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+torch = [
     "torch>=2.7.0",
-    "transformers>=4.30.0",
+    "transformers>=4.48.0",
+]
+
+torch-cpu = [
+    "torch>=2.7.0",
+    "transformers>=4.48.0",
+]
+
+onnx = [
+    "onnxruntime>=1.16.0",
+    "tokenizers>=0.15.0",
 ]
 
 [dependency-groups]
