@@ -1,9 +1,24 @@
+from enum import Enum
 from pathlib import Path
 from typing import List, Optional, Union
 
 from modbert_chunker.base import Chunk, Chunker
-from modbert_chunker.engine import RecursiveEngine
-from modbert_chunker.model import DEFAULT_MODEL, ModelLoader
+from modbert_chunker.engine import PeakDetectionEngine, RecursiveEngine
+from modbert_chunker.model import DEFAULT_MODEL, ChunkingModel, ModelLoader
+
+
+class ChunkerType(Enum):
+    RECURSIVE = "recursive"
+    PEAK = "peak"
+
+
+def _create_engine(type: ChunkerType, model: ChunkingModel, **kwargs) -> Chunker:
+    if type == ChunkerType.RECURSIVE:
+        return RecursiveEngine(model=model, **kwargs)
+    elif type == ChunkerType.PEAK:
+        return PeakDetectionEngine(model=model, **kwargs)
+    else:
+        raise ValueError(f"Unsupported chunker type: {type}")
 
 
 class ModernBertChunker:
@@ -18,6 +33,7 @@ class ModernBertChunker:
     @classmethod
     def from_pretrained(
         cls,
+        type: ChunkerType = ChunkerType.RECURSIVE,
         model_path: Optional[Union[str, Path]] = None,
         device: Optional[str] = None,
         **kwargs,
@@ -32,7 +48,7 @@ class ModernBertChunker:
         """
         model_path = str(model_path) if model_path else DEFAULT_MODEL
         loader = ModelLoader(model_path, device=device)
-        engine = RecursiveEngine(model=loader.model, **kwargs)
+        engine = _create_engine(type, loader.model, **kwargs)
         return cls(engine)
 
     def chunk(self, text: str) -> List[Chunk]:

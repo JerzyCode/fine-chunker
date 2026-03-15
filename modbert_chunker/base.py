@@ -14,6 +14,9 @@ class Chunk:
 class Chunker(ABC):
     """Abstract base class for all chunking implementations."""
 
+    def __init__(self, device: str):
+        self.device = device
+
     @abstractmethod
     def chunk(self, text: str) -> List[Chunk]:
         """Split text into semantic chunks."""
