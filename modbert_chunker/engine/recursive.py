@@ -6,12 +6,30 @@ from modbert_chunker.preprocessing import DefaultPreprocessor, Preprocessor
 from modbert_chunker.types import Chunk
 from modbert_chunker.utils import get_logger
 
-logger = get_logger("engine.recursive")
+logger = get_logger("modbert_chunker.engine.recursive")
 
 
 class RecursiveEngine(BaseEngine):
     """
     Semantic chunking engine that recursively splits text using a ModernBERT model.
+
+    The RecursiveEngine is designed to handle large text inputs by breaking them into
+    smaller, semantically meaningful chunks. It uses a recursive approach to ensure
+    that chunks are within a specified size range, leveraging a ModernBERT-based model
+    to predict optimal split points.
+
+    Attributes:
+        model (BaseChunkingModel): The ModernBERT-based model used for chunking.
+        preprocessor (Optional[Preprocessor]): Preprocessor for cleaning and preparing text.
+        threshold_start (float): Initial threshold for boundary prediction.
+        threshold_step (float): Step by which the threshold decreases at each recursion level.
+        max_depth (int): Maximum recursion depth for splitting.
+        min_chunk_size (int): Minimum size of a chunk in characters.
+        max_chunk_size (int): Maximum size of a chunk in characters. (Can be exceed in some cases.)
+
+    Methods:
+        chunk(text: str) -> List[Chunk]:
+            Splits the input text into a list of chunks.
     """
 
     def __init__(
@@ -75,7 +93,7 @@ class RecursiveEngine(BaseEngine):
             return [text]
 
         logger.info(
-            "Input exceeds model limit (%d > %d tokens). Splitting into windows...",
+            "Input exceeds model limit (%d > %d tokens). Splitting into windows... - it may take some time.",
             len(all_ids),
             max_len,
         )

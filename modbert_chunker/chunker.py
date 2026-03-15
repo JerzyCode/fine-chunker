@@ -1,11 +1,13 @@
 from enum import Enum
-from pathlib import Path
-from typing import List, Optional, Union
+from typing import List, Optional
 
 from modbert_chunker.engine.base import BaseEngine
 from modbert_chunker.model.base import BaseChunkingModel
 from modbert_chunker.model.loader import ModelLoader
 from modbert_chunker.types import Chunk
+from modbert_chunker.utils import get_logger
+
+logger = get_logger("modbert_chunker.chunker")
 
 
 class ChunkerType(Enum):
@@ -34,7 +36,7 @@ class Chunker:
         type: ChunkerType = ChunkerType.RECURSIVE,
         model_path: str = "jboksa/modbert-chunker-base",
         device: Optional[str] = None,
-        use_onnx: bool = False,
+        use_onnx: bool = True,
         **kwargs,
     ) -> "Chunker":
         """
@@ -45,6 +47,13 @@ class Chunker:
             device: 'cuda' or 'cpu'. Auto-detected if None.
             **kwargs: Arguments for RecursiveEngine (threshold_start, max_chunk_size, etc.)
         """
+
+        logger.info(
+            "Loading model from '%s' with device '%s' and ONNX=%s",
+            model_path,
+            device or "auto",
+            use_onnx,
+        )
         loader = ModelLoader(model_path, device=device, use_onnx=use_onnx)
         engine = _create_engine(type, loader.model, **kwargs)
         return cls(engine)
