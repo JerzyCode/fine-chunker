@@ -1,21 +1,40 @@
 from typing import List, Optional
 
-from modbert_chunker.base import Chunk, Chunker, Preprocessor
-from modbert_chunker.model import ChunkingModel
-from modbert_chunker.preprocessing import DefaultPreprocessor
+from modbert_chunker.engine.base import BaseEngine
+from modbert_chunker.model.base import BaseChunkingModel
+from modbert_chunker.preprocessing import DefaultPreprocessor, Preprocessor
+from modbert_chunker.types import Chunk
 from modbert_chunker.utils import get_logger
 
-logger = get_logger("engine")
+logger = get_logger("modbert_chunker.engine.recursive")
 
 
-class RecursiveEngine(Chunker):
+class RecursiveEngine(BaseEngine):
     """
     Semantic chunking engine that recursively splits text using a ModernBERT model.
+
+    The RecursiveEngine is designed to handle large text inputs by breaking them into
+    smaller, semantically meaningful chunks. It uses a recursive approach to ensure
+    that chunks are within a specified size range, leveraging a ModernBERT-based model
+    to predict optimal split points.
+
+    Attributes:
+        model (BaseChunkingModel): The ModernBERT-based model used for chunking.
+        preprocessor (Optional[Preprocessor]): Preprocessor for cleaning and preparing text.
+        threshold_start (float): Initial threshold for boundary prediction.
+        threshold_step (float): Step by which the threshold decreases at each recursion level.
+        max_depth (int): Maximum recursion depth for splitting.
+        min_chunk_size (int): Minimum size of a chunk in characters.
+        max_chunk_size (int): Maximum size of a chunk in characters. (Can be exceed in some cases.)
+
+    Methods:
+        chunk(text: str) -> List[Chunk]:
+            Splits the input text into a list of chunks.
     """
 
     def __init__(
         self,
-        model: ChunkingModel,
+        model: BaseChunkingModel,
         preprocessor: Optional[Preprocessor] = None,
         threshold_start: float = 0.5,
         threshold_step: float = 0.1,
@@ -58,7 +77,6 @@ class RecursiveEngine(Chunker):
             fragments = self._split(window, self.threshold_start, depth=0)
             all_fragments.extend(fragments)
 
-        # 3. Final indexing
         chunks = [Chunk(index=i, content=f) for i, f in enumerate(all_fragments)]
         logger.info("Chunking complete | total_chunks=%d", len(chunks))
         return chunks
@@ -68,17 +86,14 @@ class RecursiveEngine(Chunker):
         Splits text into strings that are safe for the model to process (within max_length).
         Uses the model to find a semantic split point in the 'safe zone' at the end of each window.
         """
-        inputs = self.model.tokenizer(
-            text, return_tensors="pt", add_special_tokens=False
-        )
-        all_ids = inputs["input_ids"][0]
-        max_len = self.model.max_length - 2  # buffer for special tokens
+        all_ids = self.model.tokenize(text, add_special_tokens=False)
+        max_len = self.model.max_length() - 2  # buffer for special tokens
 
         if len(all_ids) <= max_len:
             return [text]
 
         logger.info(
-            "Input exceeds model limit (%d > %d tokens). Splitting into windows...",
+            "Input exceeds model limit (%d > %d tokens). Splitting into windows... - it may take some time.",
             len(all_ids),
             max_len,
         )
@@ -91,11 +106,13 @@ class RecursiveEngine(Chunker):
             end_pos = min(curr_pos + max_len, len(all_ids))
 
             if end_pos == len(all_ids):
-                windows.append(self.model.decode_tokens(all_ids[curr_pos:]))
+                windows.append(self.model.decode(all_ids[curr_pos:]))
                 break
 
             window_ids = all_ids[curr_pos:end_pos]
-            predictions = self.model.predict_on_tokens(window_ids, self.threshold_start)
+            predictions = self.model.predict(window_ids, self.threshold_start)[
+                "predictions"
+            ]
 
             split_idx = -1
             zone_start = max(0, len(window_ids) - safe_zone_size)
@@ -112,7 +129,7 @@ class RecursiveEngine(Chunker):
                 )
                 split_idx = len(window_ids) - 1
 
-            windows.append(self.model.decode_tokens(window_ids[:split_idx]))
+            windows.append(self.model.decode(window_ids[:split_idx]))
             curr_pos += split_idx
 
         return windows
@@ -151,7 +168,7 @@ class RecursiveEngine(Chunker):
             is_boundary = predictions[i].item() == 1
 
             if is_boundary and current_token_ids:
-                frag = self.model.decode_tokens(current_token_ids)
+                frag = self.model.decode(current_token_ids)
                 if frag:
                     fragments.append(frag)
                 current_token_ids = [token_id]
@@ -159,7 +176,7 @@ class RecursiveEngine(Chunker):
                 current_token_ids.append(token_id)
 
         if current_token_ids:
-            frag = self.model.decode_tokens(current_token_ids)
+            frag = self.model.decode(current_token_ids)
             if frag:
                 fragments.append(frag)
 
