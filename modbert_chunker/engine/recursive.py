@@ -1,12 +1,12 @@
+import logging
 from typing import List, Optional
 
 from modbert_chunker.engine.base import BaseEngine
 from modbert_chunker.model.base import BaseChunkingModel
 from modbert_chunker.preprocessing import DefaultPreprocessor, Preprocessor
 from modbert_chunker.types import Chunk
-from modbert_chunker.utils import get_logger
 
-logger = get_logger("modbert_chunker.engine.recursive")
+logger = logging.getLogger("modbert_chunker.engine.recursive")
 
 
 class RecursiveEngine(BaseEngine):
@@ -49,6 +49,7 @@ class RecursiveEngine(BaseEngine):
         self.max_depth = max_depth
         self.min_chunk_size = min_chunk_size
         self.max_chunk_size = max_chunk_size
+        self._validate_args()
 
         logger.debug(
             "RecursiveEngine initialized | depth=%d threshold=%.2f -> %.2f",
@@ -188,14 +189,24 @@ class RecursiveEngine(BaseEngine):
             return fragments
 
         merged: List[str] = [fragments[0]]
+
         for fragment in fragments[1:]:
             would_be_size = len(merged[-1]) + 1 + len(fragment)
-            if (
-                len(merged[-1]) < self.min_chunk_size
-                and would_be_size <= self.max_chunk_size
-            ):
+            if would_be_size <= self.max_chunk_size:
                 merged[-1] = merged[-1] + " " + fragment
             else:
                 merged.append(fragment)
 
         return merged
+
+    def _validate_args(self):
+        if self.threshold_start <= 0 or self.threshold_start >= 1:
+            raise ValueError("threshold_start must be in the range (0, 1)")
+        if self.threshold_step <= 0 or self.threshold_step >= 1:
+            raise ValueError("threshold_step must be in the range (0, 1)")
+        if self.max_depth < 0:
+            raise ValueError("max_depth must be non-negative")
+        if self.min_chunk_size <= 0:
+            raise ValueError("min_chunk_size must be positive")
+        if self.max_chunk_size <= 0:
+            raise ValueError("max_chunk_size must be positive")

@@ -4,15 +4,22 @@ Semantic text chunking using a fine-tuned **ModernBERT** model with recursive sp
 
 This library divides your text into meaningful segments based on semantic boundaries rather than just character counts or newline characters. It uses a token-classification approach where the model predicts the ideal points to "cut" the text.
 
+**Library and model are still in early development, so expect some rough edges.**
+
 ## Key Features
 
-- **Fine-tuned ModernBERT**: Uses a state-of-the-art encoder model optimized for semantic boundaries.
+- **Fine-tuned ModernBERT**: Uses a finetunned ModernBERT encoder model optimized for semantic boundaries. More details about models are provided at: [jboksa/modbert-chunker-base](https://huggingface.co/jboksa/modbert-chunker-base)
 - **Recursive Splitting**: Automatically drills down into large chunks with decreasing thresholds to ensure everything fits your target size while remaining semantically coherent.
 - **Long Text Support**: Implements an intelligent sliding window system to process documents of any length (books, reports, etc.) without losing context.
 - **Hugging Face Integration**: Zero configuration required - models and tokenizers are fetched automatically from the Hub.
 - **Hardware Agnostic**: Runs smoothly on **CUDA (GPU)** or **CPU**.
 
 ## Installation
+
+
+**Basic Installation**
+
+To install the `modbert-chunker` package, you can use pip:
 
 ```bash
 pip install modbert-chunker
@@ -24,22 +31,67 @@ Or using `uv`:
 uv add modbert-chunker
 ```
 
+### Optional Dependencies
+
+Depending on your use case, you may want to install additional dependencies:
+
+1. **With PyTorch (GPU support):**
+   If you plan to use PyTorch with GPU support, install the package with the `torch` extras:
+   ```bash
+   pip install modbert-chunker[torch]
+   ```
+
+2. **With PyTorch (CPU-only):**
+   If you plan to use PyTorch but only need CPU support, install the package with the `torch-cpu` extras:
+   ```bash
+   pip install modbert-chunker[torch-cpu]
+   ```
+
+3. **With ONNX Runtime:**
+   If you plan to use ONNX for inference, install the package with the `onnx` extras:
+   ```bash
+   pip install modbert-chunker[onnx]
+   ```
+
+### Development Installation
+
+If you want to contribute to the development of `modbert-chunker`, you can install the package with development dependencies:
+```bash
+pip install modbert-chunker[dev]
+```
+
+This will include tools for building, testing, and debugging the package.
+
 ## Quick Start
 
 ```python
 from modbert_chunker import Chunker
 
-# 1. Load the model (automatically downloads from Hugging Face)
-chunker = Chunker.from_pretrained(device="cuda") # or "cpu"
+text = """
+1 Introduction Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15]. Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains. Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network. In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
+    """
 
-# 2. Chunk your text
-text = "Your long document content..."
+chunker = Chunker.from_pretrained(device="cpu", use_onnx=True, max_chunk_size=850)
 chunks = chunker.chunk(text)
 
-# 3. Use the results
 for chunk in chunks:
-    print(f"Chunk {chunk.index}: {chunk.content[:100]}...")
+    print(f"\nChunk {chunk.index} | size={len(chunk.content)}")
+    print(chunk.content)
 ```
+
+**Result:**
+```bash
+Chunk 0 | size=431
+1 Introduction Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].
+
+Chunk 1 | size=759
+Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time , they generate a sequence of hidden states ht , as a function of the previous hidden state ht −1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths , as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.
+
+Chunk 2 | size=731
+Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks , allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network. In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
+
+```
+
 
 ## Advanced Usage
 
@@ -54,18 +106,6 @@ chunker = Chunker.from_pretrained(
     min_chunk_size=350,   # Minimum characters (merges small fragments)
     max_depth=3           # How many times to try splitting a single big chunk
 )
-```
-
-### Logging
-
-To see what's happening under the hood (useful for long documents):
-
-```python
-import logging
-from modbert_chunker import set_log_level
-
-logging.basicConfig(level=logging.INFO)
-set_log_level(logging.INFO)
 ```
 
 ## How it Works

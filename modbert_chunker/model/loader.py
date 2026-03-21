@@ -1,12 +1,12 @@
+import logging
 import os
 from typing import Optional
 
 from huggingface_hub import hf_hub_download
 
 from modbert_chunker.model.base import BaseChunkingModel
-from modbert_chunker.utils import get_logger
 
-logger = get_logger("model")
+logger = logging.getLogger("model")
 DEFAULT_MODEL = "jboksa/modbert-chunker-base"
 
 
