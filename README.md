@@ -118,5 +118,7 @@ chunker = Chunker.from_pretrained(
 ## Author
 
 Developed by **Jerzy Boksa**.
+
 Contact: devjerzy@gmail.com
+
 Model hosted at: [jboksa/modbert-chunker-base](https://huggingface.co/jboksa/modbert-chunker-base)
