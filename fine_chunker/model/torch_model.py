@@ -4,7 +4,7 @@ import torch
 import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-from modbert_chunker.model.base import BaseChunkingModel
+from fine_chunker.model.base import BaseChunkingModel
 
 
 class TorchChunkingModel(BaseChunkingModel, nn.Module):

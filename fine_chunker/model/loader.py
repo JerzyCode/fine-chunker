@@ -4,7 +4,7 @@ from typing import Optional
 
 from huggingface_hub import hf_hub_download
 
-from modbert_chunker.model.base import BaseChunkingModel
+from fine_chunker.model.base import BaseChunkingModel
 
 logger = logging.getLogger("model")
 DEFAULT_MODEL = "jboksa/modbert-chunker-base"
@@ -40,7 +40,7 @@ class ModelLoader:
     def _load_torch(self) -> BaseChunkingModel:
         import torch
 
-        from modbert_chunker.model.torch_model import TorchChunkingModel
+        from fine_chunker.model.torch_model import TorchChunkingModel
 
         actual_path = self._ensure_local_file(
             self.checkpoint_path, filenames=["final_model.pt", "pytorch_model.bin"]
@@ -57,7 +57,7 @@ class ModelLoader:
         return model
 
     def _load_onnx(self) -> BaseChunkingModel:
-        from modbert_chunker.model.onnx_model import ONNXChunkingModel
+        from fine_chunker.model.onnx_model import ONNXChunkingModel
 
         onnx_filename = "onnx/model.onnx"
         tokenizer_filename = "onnx/tokenizer.json"

@@ -252,6 +252,60 @@ wheels = [
 ]
 
 [[package]]
+name = "fine-chunker"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "tokenizers" },
+]
+
+[package.optional-dependencies]
+onnx = [
+    { name = "onnxruntime" },
+]
+torch = [
+    { name = "torch" },
+    { name = "transformers" },
+]
+torch-cpu = [
+    { name = "torch" },
+    { name = "transformers" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "build" },
+    { name = "onnxscript" },
+    { name = "pymupdf" },
+    { name = "pytest" },
+    { name = "twine" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "huggingface-hub", specifier = ">=0.20.0" },
+    { name = "numpy", specifier = ">=1.24.0" },
+    { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.16.0" },
+    { name = "tokenizers", specifier = ">=0.15.0" },
+    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.7.0" },
+    { name = "torch", marker = "extra == 'torch-cpu'", specifier = ">=2.7.0" },
+    { name = "transformers", marker = "extra == 'torch'", specifier = ">=4.48.0" },
+    { name = "transformers", marker = "extra == 'torch-cpu'", specifier = ">=4.48.0" },
+]
+provides-extras = ["torch", "torch-cpu", "onnx"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "build", specifier = ">=1.0.0" },
+    { name = "onnxscript", specifier = ">=0.6.2" },
+    { name = "pymupdf", specifier = ">=1.27.2" },
+    { name = "pytest", specifier = ">=7.0.0" },
+    { name = "twine", specifier = ">=4.0.0" },
+]
+
+[[package]]
 name = "flatbuffers"
 version = "25.12.19"
 source = { registry = "https://pypi.org/simple" }
@@ -576,60 +630,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/79/2b/a826ba18d2179a56e144aef69e57fb2ab7c464ef0b2111940ee8a3a223a2/ml_dtypes-0.5.4-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0d2ffd05a2575b1519dc928c0b93c06339eb67173ff53acb00724502cda231cf", size = 5366332, upload-time = "2025-11-17T22:32:21.193Z" },
     { url = "https://files.pythonhosted.org/packages/84/44/f4d18446eacb20ea11e82f133ea8f86e2bf2891785b67d9da8d0ab0ef525/ml_dtypes-0.5.4-cp314-cp314t-win_amd64.whl", hash = "sha256:4381fe2f2452a2d7589689693d3162e876b3ddb0a832cde7a414f8e1adf7eab1", size = 236612, upload-time = "2025-11-17T22:32:22.579Z" },
     { url = "https://files.pythonhosted.org/packages/ad/3f/3d42e9a78fe5edf792a83c074b13b9b770092a4fbf3462872f4303135f09/ml_dtypes-0.5.4-cp314-cp314t-win_arm64.whl", hash = "sha256:11942cbf2cf92157db91e5022633c0d9474d4dfd813a909383bd23ce828a4b7d", size = 168825, upload-time = "2025-11-17T22:32:23.766Z" },
-]
-
-[[package]]
-name = "modbert-chunker"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "huggingface-hub" },
-    { name = "numpy" },
-    { name = "tokenizers" },
-]
-
-[package.optional-dependencies]
-onnx = [
-    { name = "onnxruntime" },
-]
-torch = [
-    { name = "torch" },
-    { name = "transformers" },
-]
-torch-cpu = [
-    { name = "torch" },
-    { name = "transformers" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "build" },
-    { name = "onnxscript" },
-    { name = "pymupdf" },
-    { name = "pytest" },
-    { name = "twine" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "huggingface-hub", specifier = ">=0.20.0" },
-    { name = "numpy", specifier = ">=1.24.0" },
-    { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.16.0" },
-    { name = "tokenizers", specifier = ">=0.15.0" },
-    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.7.0" },
-    { name = "torch", marker = "extra == 'torch-cpu'", specifier = ">=2.7.0" },
-    { name = "transformers", marker = "extra == 'torch'", specifier = ">=4.48.0" },
-    { name = "transformers", marker = "extra == 'torch-cpu'", specifier = ">=4.48.0" },
-]
-provides-extras = ["torch", "torch-cpu", "onnx"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "build", specifier = ">=1.0.0" },
-    { name = "onnxscript", specifier = ">=0.6.2" },
-    { name = "pymupdf", specifier = ">=1.27.2" },
-    { name = "pytest", specifier = ">=7.0.0" },
-    { name = "twine", specifier = ">=4.0.0" },
 ]
 
 [[package]]

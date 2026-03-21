@@ -1,6 +1,6 @@
 import pytest
 
-from modbert_chunker import Chunker, ChunkerType
+from fine_chunker import Chunker, ChunkerType
 
 
 def test_single_word_chunking_all_backends(available_backends, model_path, sample_text):
