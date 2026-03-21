@@ -1,3 +1,4 @@
+import logging
 from enum import Enum
 from typing import List, Optional
 
@@ -5,9 +6,8 @@ from modbert_chunker.engine.base import BaseEngine
 from modbert_chunker.model.base import BaseChunkingModel
 from modbert_chunker.model.loader import ModelLoader
 from modbert_chunker.types import Chunk
-from modbert_chunker.utils import get_logger
 
-logger = get_logger("modbert_chunker.chunker")
+logger = logging.getLogger("modbert_chunker.chunker")
 
 
 class ChunkerType(Enum):
