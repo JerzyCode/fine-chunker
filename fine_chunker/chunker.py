@@ -2,12 +2,12 @@ import logging
 from enum import Enum
 from typing import List, Optional
 
-from modbert_chunker.engine.base import BaseEngine
-from modbert_chunker.model.base import BaseChunkingModel
-from modbert_chunker.model.loader import ModelLoader
-from modbert_chunker.types import Chunk
+from fine_chunker.engine.base import BaseEngine
+from fine_chunker.model.base import BaseChunkingModel
+from fine_chunker.model.loader import ModelLoader
+from fine_chunker.types import Chunk
 
-logger = logging.getLogger("modbert_chunker.chunker")
+logger = logging.getLogger("fine_chunker.chunker")
 
 
 class ChunkerType(Enum):
@@ -16,7 +16,7 @@ class ChunkerType(Enum):
 
 def _create_engine(type: ChunkerType, model: BaseChunkingModel, **kwargs) -> BaseEngine:
     if type == ChunkerType.RECURSIVE:
-        from modbert_chunker.engine.recursive import RecursiveEngine
+        from fine_chunker.engine.recursive import RecursiveEngine
 
         return RecursiveEngine(model=model, **kwargs)
 

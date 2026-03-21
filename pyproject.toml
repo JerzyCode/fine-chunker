@@ -1,5 +1,5 @@
 [project]
-name = "modbert-chunker"
+name = "fine-chunker"
 version = "0.1.0"
 description = "Semantic text chunking using Finetuned ModernBERT with recursive splitting and long text support."
 authors = [

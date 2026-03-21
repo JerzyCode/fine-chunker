@@ -2,7 +2,7 @@ from typing import Any, Dict, List, override
 
 import numpy as np
 
-from modbert_chunker.model.base import BaseChunkingModel
+from fine_chunker.model.base import BaseChunkingModel
 
 
 class ONNXChunkingModel(BaseChunkingModel):
