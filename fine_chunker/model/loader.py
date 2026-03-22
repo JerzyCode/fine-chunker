@@ -6,7 +6,7 @@ from huggingface_hub import hf_hub_download
 
 from fine_chunker.model.base import BaseChunkingModel
 
-logger = logging.getLogger("model")
+logger = logging.getLogger("fine_chunker.loader")
 DEFAULT_MODEL = "jboksa/modbert-chunker-base"
 
 
@@ -16,9 +16,11 @@ class ModelLoader:
         checkpoint_path: str = DEFAULT_MODEL,
         device: Optional[str] = None,
         use_onnx: bool = False,
+        dtype: str = "float32",
     ):
         self.checkpoint_path = checkpoint_path
         self.use_onnx = use_onnx or checkpoint_path.endswith(".onnx")
+        self.dtype = dtype
 
         if device is None:
             if self.use_onnx:
@@ -38,23 +40,53 @@ class ModelLoader:
         return self._load_torch()
 
     def _load_torch(self) -> BaseChunkingModel:
+        logger.info(
+            f"Loading PyTorch model from '{self.checkpoint_path}' on device '{self.device}'"
+        )
         import torch
+        from safetensors.torch import load_file
 
         from fine_chunker.model.torch_model import TorchChunkingModel
 
+        dtype = self._parse_dtype(self.dtype)
+
         actual_path = self._ensure_local_file(
-            self.checkpoint_path, filenames=["final_model.pt", "pytorch_model.bin"]
+            self.checkpoint_path,
+            filenames=["model.safetensors", "final_model.pt", "pytorch_model.bin"],
         )
 
         tokenizer_source = self._get_tokenizer_source()
+        model = TorchChunkingModel(model_name=tokenizer_source, dtype=dtype)
 
-        model = TorchChunkingModel(model_name=tokenizer_source)
+        if actual_path.endswith(".safetensors"):
+            logger.debug(f"Loading model from '{actual_path}' using safetensors...")
+            state_dict = load_file(actual_path, device=str(self.device))
+        else:
+            logger.debug(f"Loading model from '{actual_path}' using torch.load...")
+            state_dict = torch.load(actual_path, map_location=self.device)
+            if isinstance(state_dict, dict) and "state_dict" in state_dict:
+                state_dict = state_dict["state_dict"]
+
+        new_state_dict = {k.replace("module.", ""): v for k, v in state_dict.items()}
+        model.load_state_dict(new_state_dict, strict=True)
+
         model.to(self.device)
-
-        state_dict = torch.load(actual_path, map_location=self.device)
-        model.load_state_dict(state_dict, strict=False)
         model.eval()
         return model
+
+    def _parse_dtype(self, dtype_str: str):
+        import torch
+
+        if dtype_str == "float32":
+            return torch.float32
+        elif dtype_str == "float16":
+            return torch.float16
+        elif dtype_str == "bfloat16":
+            return torch.bfloat16
+        else:
+            raise ValueError(
+                f"Unsupported dtype '{dtype_str}'. Use 'float32' or 'float16'."
+            )
 
     def _load_onnx(self) -> BaseChunkingModel:
         from fine_chunker.model.onnx_model import ONNXChunkingModel
