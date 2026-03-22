@@ -11,7 +11,7 @@ class TorchChunkingModel(BaseChunkingModel, nn.Module):
     def __init__(
         self,
         model_name: str,
-        dtype: torch.dtype = torch.float16,
+        dtype: torch.dtype = torch.float32,
         use_flash_attention: bool = False,
         max_length: int = 8192,
     ):
@@ -26,12 +26,17 @@ class TorchChunkingModel(BaseChunkingModel, nn.Module):
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.config = AutoConfig.from_pretrained(model_name)
 
-        self.transformer = AutoModel.from_config(
+        temp_transformer = AutoModel.from_config(
             self.config,
             trust_remote_code=True,
             attn_implementation="flash_attention_2" if use_flash_attention else "eager",
             dtype=dtype,
         )
+
+        if hasattr(temp_transformer, "model"):
+            self.transformer = temp_transformer.model
+        else:
+            self.transformer = temp_transformer
 
         hidden_size = self.config.hidden_size
 
@@ -82,10 +87,15 @@ class TorchChunkingModel(BaseChunkingModel, nn.Module):
 
     @override
     def forward(self, input_ids: torch.Tensor, threshold: float) -> Dict[str, Any]:
-        transformer_output = self.transformer(input_ids)
-        hidden_states = transformer_output.last_hidden_state
+        outputs = self.transformer(input_ids, return_dict=True)
 
-        logits = self.classifier(hidden_states)
-        predictions = (logits[:, :, 1] > threshold).long()
+        if hasattr(outputs, "last_hidden_state"):
+            sequence_output = outputs.last_hidden_state
+        else:
+            sequence_output = outputs[0]
+
+        logits = self.classifier(sequence_output)
+        probs = torch.softmax(logits, dim=-1)
+        predictions = (probs[:, :, 1] > threshold).long()
 
         return {"logits": logits, "predictions": predictions}

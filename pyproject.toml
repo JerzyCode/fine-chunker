@@ -1,6 +1,6 @@
 [project]
 name = "fine-chunker"
-version = "0.1.1"
+version = "0.1.2"
 description = "Semantic text chunking using Finetuned ModernBERT with recursive splitting and long text support."
 authors = [
     { name = "Jerzy Boksa" },
@@ -25,11 +25,13 @@ log_cli_date_format = "%Y-%m-%d %H:%M:%S"
 torch = [
     "torch>=2.7.0",
     "transformers>=4.48.0",
+    "safetensors>=0.7.0",
 ]
 
 torch-cpu = [
     "torch>=2.2.0",
     "transformers>=4.48.0",
+    "safetensors>=0.7.0",
 ]
 
 onnx = [

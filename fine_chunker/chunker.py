@@ -54,7 +54,10 @@ class Chunker:
             device or "auto",
             use_onnx,
         )
-        loader = ModelLoader(model_path, device=device, use_onnx=use_onnx)
+
+        dtype = kwargs.get("dtype", "float32")
+
+        loader = ModelLoader(model_path, device=device, use_onnx=use_onnx, dtype=dtype)
         engine = _create_engine(type, loader.model, **kwargs)
         return cls(engine)
 
