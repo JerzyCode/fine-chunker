@@ -26,8 +26,8 @@ class TorchChunkingModel(BaseChunkingModel, nn.Module):
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.config = AutoConfig.from_pretrained(model_name)
 
-        temp_transformer = AutoModel.from_pretrained(
-            model_name,
+        temp_transformer = AutoModel.from_config(
+            self.config,
             trust_remote_code=True,
             attn_implementation="flash_attention_2" if use_flash_attention else "eager",
             dtype=dtype,
